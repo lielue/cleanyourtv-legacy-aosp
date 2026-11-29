@@ -1,0 +1,37 @@
+name: Build CleanYourTV Legacy APK
+
+on:
+  workflow_dispatch: # Permite lanzarlo manualmente desde la pestaña Actions
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v4.0.4
+
+      - name: Dar permisos de ejecución al Gradle Wrapper
+        run: chmod +x launcher/gradlew
+
+      - name: Compilar APK (Debug)
+        run: cd launcher && ./gradlew assembleDebug --stacktrace
+
+      - name: Localizar APKs generados (diagnóstico)
+        run: find . -name "*.apk" -type f
+
+      - name: Subir el APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: cleanyourtv-legacy-apk
+          path: '**/*.apk'
+          if-no-files-found: error
