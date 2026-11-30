@@ -3219,7 +3219,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 || (coocaaSources && !CoocaaSources.list(this).isEmpty());
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (!any && tim != null) {
-            for (TvInputInfo info : tim.getTvInputList()) {
+            for (TvInputInfo info : safeGetTvInputList(tim)) {
                 // Inputs hidden in Settings > Inputs are left out of the menu, so they don't count here either.
                 if (info.isPassthroughInput() && !isInputHidden(info)) {
                     any = true;
@@ -3429,7 +3429,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         boolean tunerIsHw = false;
         boolean tunerIsAnalog = false;
         if (tim != null) {
-            List<TvInputInfo> inputs = new ArrayList<>(tim.getTvInputList());
+            List<TvInputInfo> inputs = new ArrayList<>(safeGetTvInputList(tim));
             // HDMI ports first in port order, then AV and the rest.
             Collections.sort(inputs, (a, b) -> {
                 boolean ha = a.getType() == TvInputInfo.TYPE_HDMI, hb = b.getType() == TvInputInfo.TYPE_HDMI;
@@ -4106,9 +4106,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
     private boolean isInputHidden(TvInputInfo info) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-        return info.isHidden(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return info.isHidden(this);
+        }
+        return false; // API < 24: no existe el concepto de TvInputInfo "oculto"
     }
-    return false; // API < 24: no existe el concepto de TvInputInfo "oculto"
-}
+    private List<TvInputInfo> safeGetTvInputList(TvInputManager tim) {
+        if (tim == null) return Collections.emptyList();
+        try {
+            return tim.getTvInputList();
+        } catch (NullPointerException e) {
+            // Algunos firmwares Android 6 tienen el servicio TvInputManager roto
+            // y getTvInputList() lanza NPE desde ITvInputManager.
+            return Collections.emptyList();
+        }
+    }
 }
