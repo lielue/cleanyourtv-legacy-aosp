@@ -3517,16 +3517,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                             name = InputNames.tidy(device.loadCustomLabel(this));
                         } else {
-                            // TvInputDeviceInfo no tiene loadCustomLabel ni getDisplayName en API < 24.
-                            // Usamos el label del primer input del dispositivo, si existe; si no, el ID.
-                            CharSequence fallback = device.getDeviceId();
-                            if (device.getInputCount() > 0) {
-                                TvInputInfo first = device.getTvInputInfo(0);
-                                if (first != null) {
-                                    fallback = first.loadLabel(this);
-                                }
-                            }
-                            name = InputNames.tidy(fallback);
+                            // TvInputInfo.loadCustomLabel() es API 24. En API 21-23 usamos loadLabel().
+                            name = InputNames.tidy(device.loadLabel(this));
                         }
                         if (name == null || name.length() == 0) name = named ? custom : device.loadLabel(this);
                         String deviceLabel = name == null || name.length() == 0 ? label : name + " \u00B7 " + label;
