@@ -1,10 +1,10 @@
-cleanyourtv-legacy-v6 is a fork of cleanyourtv-legacy, itself a fork of Gathin23/cleanyourtv. The launcher
+>cleanyourtv-legacy-v6 is a fork of cleanyourtv-legacy, itself a fork of Gathin23/cleanyourtv. The launcher
 installs on Android 6 (minSdk 23 instead of 24, and 26 upstream). Tested on a Hyundai H-LED55U602BS2S
 (Konka MSD6586 board, `aosp_hyundai`, Android TV 6.0). The retail label was missing; the model was
 identified from the stock launcher's visual identity and from the build fingerprint, which matches the
 Elife IED55-SUHD and other Hyundai HYLED sets on the same platform.
 
-What changed over cleanyourtv-legacy: `minSdk` is 23, and every API 24 call that the legacy fork still
+>What changed over cleanyourtv-legacy: `minSdk` is 23, and every API 24 call that the legacy fork still
 left unguarded is now behind a version check:
 
 - `forceHasOverlappingRendering` (three call sites in `MainActivity.java`: the ambient glow, the hero
