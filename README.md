@@ -1,15 +1,38 @@
-> **cleanyourtv-legacy** is a fork of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) whose launcher
-> installs on Android 7 (`minSdk` 24 instead of 26). Tested on a Sony BRAVIA KDL-55W800C (SVP-DTV15, Taiwan
-> firmware), Android TV 7.0. What changed: `java.time` is desugared into the APK (about 650 KB, over upstream's
-> 576 KB gate, so CI here allows 704 KB); `getChangedPackages`, `Resources.getFont` and hardware bitmaps are
-> guarded below API 26, so the app list is rescanned on every return to Home and the wallpaper stays a software
-> bitmap; Outfit falls back to Roboto where an XML layout sets it; and `launcher/build-and-install.sh` accepts
-> Android 7's `am start` "Status: timeout" when the launcher is the resumed activity. On Android 7 the stock
-> launcher outranks any chosen Home, so the script has to disable it. No new permissions and no network.
-> Everything else, including the debloat lists and the safety rules, is upstream's: on Android 8 or later, use
-> [the original](https://github.com/Gathin23/cleanyourtv). Issues with this port go to
-> [this repo's tracker](https://github.com/johnsontsai11/cleanyourtv-legacy/issues).
+cleanyourtv-legacy-v6 is a fork of cleanyourtv-legacy, itself a fork of Gathin23/cleanyourtv. The launcher
+installs on Android 6 (minSdk 23 instead of 24, and 26 upstream). Tested on a Hyundai H-LED55U602BS2S
+(Konka MSD6586 board, `aosp_hyundai`, Android TV 6.0). The retail label was missing; the model was
+identified from the stock launcher's visual identity and from the build fingerprint, which matches the
+Elife IED55-SUHD and other Hyundai HYLED sets on the same platform.
 
+What changed over cleanyourtv-legacy: `minSdk` is 23, and every API 24 call that the legacy fork still
+left unguarded is now behind a version check:
+
+- `forceHasOverlappingRendering` (three call sites in `MainActivity.java`: the ambient glow, the hero
+  group, and `heroArt`).
+- `registerDefaultNetworkCallback` → `registerNetworkCallback` with a plain `NetworkRequest` on API < 24.
+- `getLocales` → `Configuration.locale` on API < 24 (two call sites).
+- `isUserUnlocked` → assume `true` on API < 24 (no user-locked concept before Android 7). Affects
+  `GuardKeep.java`, `GuardRevival.java` and `HomeKeyService.java`.
+- `TvInputInfo.isHidden` → helper returning `false` on API < 24 (three call sites).
+- `TvInputInfo.loadCustomLabel` → `TvInputInfo.loadLabel` on API < 24 (two call sites). Note: the second
+  call site operates on a `TvInputInfo`, not a `TvInputDeviceInfo`; `TvInputInfo.loadLabel(Context)` exists
+  since API 21.
+- `getTvInputList()` can throw a `NullPointerException` from `ITvInputManager` on this firmware even when
+  the manager is non-null; the call is wrapped in a helper that returns `Collections.emptyList()` on NPE,
+  and the set is treated as having no `TvInputManager` in that case.
+- Missing `import android.os.Build;` in `GuardRevival.java`, `GuardKeep.java` and `HomeKeyService.java`
+  after adding the version checks.
+
+`java.time` is desugared into the APK (inherited from cleanyourtv-legacy, about 650 KB, over upstream's
+576 KB gate, so CI here allows 704 KB). `getChangedPackages`, `Resources.getFont` and hardware bitmaps stay
+guarded below API 26, so the app list is rescanned on every return to Home and the wallpaper stays a
+software bitmap. Outfit falls back to Roboto where an XML layout sets it. No new permissions and no
+network.
+
+Known limitation on this set: leaving the system Settings app with Back or Exit sends the user to the
+Konka/Hyundai stock launcher instead of this one.
+> Everything else, including the debloat lists and the safety rules, is upstream's: on Android 7 or later, use
+> [the original](https://github.com/Gathin23/cleanyourtv).
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>
