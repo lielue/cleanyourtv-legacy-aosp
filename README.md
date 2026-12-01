@@ -30,7 +30,11 @@ software bitmap. Outfit falls back to Roboto where an XML layout sets it. No new
 network.
 
 Known limitation on this set: leaving the system Settings app with Back or Exit sends the user to the
-Konka/Hyundai stock launcher instead of this one.
+Konka/Hyundai stock launcher instead of this one.The Home key on the remote does open this launcher
+correctly, and the launcher preference survives reboots. The behaviour is consistent with Settings
+launching the `CATEGORY_HOME` intent in a way that bypasses the user's launcher preference; it is a
+firmware quirk and cannot be overridden from the launcher without modifying the Settings app itself.
+Navigating to Settings is infrequent enough that this was accepted.
 > Everything else, including the debloat lists and the safety rules, is upstream's: on Android 7 or later, use
 > [the original](https://github.com/Gathin23/cleanyourtv).
 <p align="center">
